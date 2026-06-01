@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VIDQUEUE — Gửi Video Hàng Loạt</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="logo"><span class="accent">⬡</span> VIDQUEUE <span class="sub">gửi video hàng loạt</span></div>
+    <div class="topbar-right">
+      <span class="rate-badge" id="rate-badge">giới hạn 4 video/phút</span>
+      <button class="btn sm" id="btn-add-job"><i class="ti ti-plus"></i> Thêm việc</button>
+      <button class="btn primary" id="btn-submit" onclick="submitAll()"><i class="ti ti-player-play"></i> Gửi tất cả</button>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat"><div class="stat-label">Tổng việc</div><div class="stat-val" id="s-total">0</div></div>
+    <div class="stat"><div class="stat-label">Chờ xử lý</div><div class="stat-val blue" id="s-queued">0</div></div>
+    <div class="stat"><div class="stat-label">Đang chạy</div><div class="stat-val amber" id="s-running">0</div></div>
+    <div class="stat"><div class="stat-label">Hoàn thành</div><div class="stat-val green" id="s-done">0</div></div>
+    <div class="stat"><div class="stat-label">Thất bại</div><div class="stat-val red" id="s-failed">0</div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title">Danh sách việc</span>
+      <div class="header-actions">
+        <button class="btn sm" onclick="clearDone()"><i class="ti ti-trash"></i> Xóa đã xong</button>
+        <button class="btn sm success" id="btn-dl-all" onclick="downloadAll()" style="display:none"><i class="ti ti-download"></i> Tải tất cả</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="jobs-table">
+        <thead>
+          <tr>
+            <th style="width:28px">#</th>
+            <th class="col-prompt">Mô tả (Prompt)</th>
+            <th class="col-type">Loại đầu vào</th>
+            <th class="col-model">Mô hình</th>
+            <th class="col-ratio">Tỉ lệ</th>
+            <th class="col-qty">SL</th>
+            <th class="col-file">Ảnh</th>
+            <th class="col-status">Trạng thái</th>
+            <th class="col-actions">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody id="jobs-body"></tbody>
+      </table>
+    </div>
+    <div class="add-row">
+      <button class="btn sm" onclick="addJob()"><i class="ti ti-plus"></i> Thêm hàng</button>
+      <span class="hint-text">Tối đa 50 việc</span>
+      <div class="spacer"></div>
+      <div id="totals-info" class="totals-info"></div>
+    </div>
+    <div class="queue-controls">
+      <div class="concur-ctrl">
+        <i class="ti ti-stack"></i>
+        Chạy đồng thời:
+        <input type="number" id="concurrency" min="1" max="10" value="4" onchange="updateSettings()">
+      </div>
+      <div class="concur-ctrl">
+        <i class="ti ti-clock"></i>
+        Giới hạn tốc độ:
+        <input type="number" id="rate-limit" min="1" max="20" value="4" onchange="updateSettings()">
+        <span>/ phút</span>
+      </div>
+      <div class="spacer"></div>
+      <div id="overall-progress" class="overall-progress" style="display:none">
+        <span id="progress-text">0 / 0 hoàn thành</span>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title">Nhật ký hoạt động</span>
+      <button class="btn sm" onclick="clearLog()"><i class="ti ti-x"></i> Xóa log</button>
+    </div>
+    <div class="log-panel" id="log-panel">
+      <div class="log-line"><span class="log-time">--:--:--</span><span class="log-info">Hệ thống sẵn sàng. Thêm việc và nhấn "Gửi tất cả".</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Video Modal -->
+<div class="video-modal" id="video-modal">
+  <div class="video-box">
+    <h3 id="modal-title">Xem trước video</h3>
+    <div class="fake-video">
+      <i class="ti ti-player-play play-icon"></i>
+      <span id="modal-prompt"></span>
+    </div>
+    <div class="modal-actions">
+      <button class="dl-btn" onclick="closeModal()"><i class="ti ti-download"></i> Tải xuống</button>
+      <button class="btn sm" onclick="closeModal()"><i class="ti ti-x"></i> Đóng</button>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
